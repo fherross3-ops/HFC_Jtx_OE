@@ -1,4 +1,4 @@
-﻿fecha,#,ID,Nº,Inicio,Turno,Maquina,Operador,Titulo,Tipo,Husos,Husos Inactivos,RxMHH Purgador,RxMHH Naturales,% CV,Neps,P. Gruesas,P. Delgadas,Velocidad (mt/min),Kgs Producidos
+﻿fecha,#,ID,Nº,Inicio,Turno,Maquina,Operario,Titulo,Tipo,Husos,Husos Inactivos,RxMHH Purgador,RxMHH Naturales,% CV,Neps,P. Gruesas,P. Delgadas,Velocidad (mt/min),Kgs Producidos
 20261101,1,549875,549875,01/11/26,Tercer Turno,OPEN END 01,"JOEL, ROSADO",6.55 Urd,Urdimbre,270,0,0.0,0.0,0,0,0,0,177.8,0.0
 20261101,1,549865,549865,01/11/26,Tercer Turno,OPEN END 02,"JUAN, PISOS",6.55 Trama,Urdimbre,240,0,0.0,0.0,0,0,0,0,177.8,0.0
 20261101,2,549874,549874,01/11/26,Tercer Turno,OPEN END 02,"JOEL, ROSADO",8 Trama,Trama,0,0,0.0,0.0,0,0,0,0,160.0,0.0
