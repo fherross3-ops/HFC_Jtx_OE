@@ -1,7 +1,6 @@
 """
-pipeline_unificado_hfc.py
-Un solo clic para: Extraer de SISGO + Convertir a CSVs finales en la carpeta data/
-APP-HFC-OE (Hilandería Open End)
+pipeline_unificado_hfc.py (CORREGIDO)
+Genera la estructura exacta que espera el dashboard: data/raw/.../cvss/ y data/raw/index.json
 """
 import os
 import re
@@ -42,19 +41,20 @@ FECHA_FIN = ayer.strftime("%Y%m%d")
 
 BASE_URL = "http://172.30.1.13/SISGO/produccion"
 DATA_RAW = Path("data/raw")
-DATA_SALIDA = Path("data")
-DATA_SALIDA.mkdir(exist_ok=True)
+DATA_RAW.mkdir(parents=True, exist_ok=True)
 
 CARPETA_RAW_ACTUAL = DATA_RAW / f"hilanderia_open_completo_{FECHA_INICIO}_{FECHA_FIN}"
 CARPETA_RAW_ACTUAL.mkdir(parents=True, exist_ok=True)
+SALIDA_CSV = CARPETA_RAW_ACTUAL / "cvss"
+SALIDA_CSV.mkdir(exist_ok=True)
 
 auth = HTTPBasicAuth(USUARIO, PASSWORD)
 session = requests.Session()
 
 print("="*60)
-print(f"🚀 PIPELINE UNIFICADO HFC (Hilandería Open End)")
+print(f"🚀 PIPELINE UNIFICADO HFC (Estructura corregida)")
 print(f"📅 Rango automático: {FECHA_INICIO} al {FECHA_FIN}")
-print(f"📁 Destino CSV finales: {DATA_SALIDA.resolve()}")
+print(f"📁 Destino: {SALIDA_CSV.resolve()}")
 print("="*60)
 
 # ==========================================
@@ -140,7 +140,7 @@ def extraer_hilanderia_open_csv(fecha):
         return []
 
 # ==========================================
-# 4. PARSERS DE PDF (Lógica original de crear_cvss_hfc.py)
+# 4. PARSERS DE PDF
 # ==========================================
 def extraer_texto_pdf(pdf_path):
     parts = []
@@ -236,7 +236,7 @@ def procesar_pdfs_produccion():
                 'Kgs 2do Turno', 'Efic 2do Turno (%)', 'Kgs 3er Turno', 'Efic 3er Turno (%)',
                 'Kgs Total', 'Efic Total (%)', 'Husos Inactivos']
         df = df[[c for c in cols if c in df.columns]]
-        out = DATA_SALIDA / f"produccion_hfc_{fecha}.csv"
+        out = SALIDA_CSV / f"produccion_hfc_{fecha}.csv"
         df.to_csv(out, sep=',', index=False, encoding='utf-8-sig', quoting=1)
         print(f"  ✅ produccion_hfc_{fecha}.csv ({len(df)} filas)")
     return fechas_procesadas
@@ -255,7 +255,7 @@ def procesar_pdfs_tiempos():
         df.insert(0, 'Fecha', fecha)
         cols = ['Fecha', 'Maquina', 'Item', 'Codigo', 'Causa', 'Horas', '% Tiempo Perdido']
         df = df[[c for c in cols if c in df.columns]]
-        out = DATA_SALIDA / f"tiempos_perdidos_hfc_{fecha}.csv"
+        out = SALIDA_CSV / f"tiempos_perdidos_hfc_{fecha}.csv"
         df.to_csv(out, sep=';', index=False, encoding='utf-8-sig')
         print(f"  ✅ tiempos_perdidos_hfc_{fecha}.csv ({len(df)} filas)")
     return fechas_procesadas
@@ -271,7 +271,7 @@ def generar_index_json(fechas_prod, fechas_tiempos):
             "tiempos_perdidos": sorted(list(fechas_tiempos), reverse=True),
         }]
     }
-    out = DATA_SALIDA / "index.json"
+    out = DATA_RAW / "index.json"
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(index_data, f, indent=2, ensure_ascii=False)
     print(f"  ✅ index.json generado en {out}")
@@ -319,7 +319,7 @@ def main():
 
     print("\n" + "="*60)
     print("✨ ¡PROCESO COMPLETADO CON ÉXITO!")
-    print(f"📁 Los archivos CSV finales están listos en: {DATA_SALIDA.resolve()}")
+    print(f"📁 Los archivos están listos en: {SALIDA_CSV.resolve()}")
     print("="*60)
 
 if __name__ == '__main__':

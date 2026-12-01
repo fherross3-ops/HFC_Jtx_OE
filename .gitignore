@@ -2,12 +2,11 @@
 .env
 bash_token.txt
 
-# Datos crudos e históricos (NO subir)
-data/raw/
+# Datos históricos de meses anteriores (NO subir)
 data/historicos/
-cvss/
 
-# Carpetas temporales
+# Carpetas temporales y de debug
+debug/
 PDFs/
 __pycache__/
 
