@@ -1,0 +1,15 @@
+# Credenciales y tokens
+.env
+bash_token.txt
+
+# Datos crudos e históricos (NO subir)
+data/raw/
+data/historicos/
+cvss/
+
+# Carpetas temporales
+PDFs/
+__pycache__/
+
+# Archivos basura
+*.zip
