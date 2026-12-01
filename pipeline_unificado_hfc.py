@@ -1,6 +1,7 @@
 """
-pipeline_unificado_hfc.py (CORREGIDO)
-Genera la estructura exacta que espera el dashboard: data/raw/.../cvss/ y data/raw/index.json
+pipeline_unificado_hfc.py (VERSION FINAL CORREGIDA)
+Un solo clic para: Extraer de SISGO + Convertir a CSVs finales + Generar sisgo_plano.csv
+APP-HFC-OE (Hilandería Open End)
 """
 import os
 import re
@@ -51,11 +52,12 @@ SALIDA_CSV.mkdir(exist_ok=True)
 auth = HTTPBasicAuth(USUARIO, PASSWORD)
 session = requests.Session()
 
-print("="*60)
-print(f"🚀 PIPELINE UNIFICADO HFC (Estructura corregida)")
+print("=" * 60)
+print(f"🚀 PIPELINE UNIFICADO HFC (VERSION FINAL)")
 print(f"📅 Rango automático: {FECHA_INICIO} al {FECHA_FIN}")
 print(f"📁 Destino: {SALIDA_CSV.resolve()}")
-print("="*60)
+print("=" * 60)
+
 
 # ==========================================
 # 2. FUNCIONES AUXILIARES
@@ -70,11 +72,16 @@ def generar_fechas(inicio, fin):
         current += timedelta(days=1)
     return fechas
 
+
 def num(s):
-    if s is None: return 0.0
+    if s is None:
+        return 0.0
     s = str(s).strip().replace('%', '').strip().replace(',', '')
-    try: return float(s)
-    except ValueError: return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
 
 def fecha_de_texto(texto):
     m = re.search(r'Fecha:\s*(\d{2})[-/](\d{2})[-/](\d{4})', texto)
@@ -87,17 +94,22 @@ def fecha_de_texto(texto):
         return f"{y}{mo}{d}"
     return None
 
+
 def fecha_de_nombre(nombre):
     m = re.search(r'(\d{8})', nombre)
     return m.group(1) if m else None
 
+
 def es_texto_basura(texto):
-    if not texto or len(texto.strip()) < 30: return True
+    if not texto or len(texto.strip()) < 30:
+        return True
     unos = re.findall(r'\b1\b', texto)
     tokens = max(len(texto.split()), 1)
-    if len(unos) > 50 and len(unos) / tokens > 0.3: return True
+    if len(unos) > 50 and len(unos) / tokens > 0.3:
+        return True
     kws = ['OPEN END', 'Producción', 'Hilanderia', 'Tiempos', 'Causa', 'Item']
     return not any(k in texto for k in kws)
+
 
 # ==========================================
 # 3. EXTRACCIÓN DE DATOS DE SISGO
@@ -115,29 +127,66 @@ def descargar_pdf(fecha, tipo_informe):
         pass
     return None
 
+
 def extraer_hilanderia_open_csv(fecha):
     url = f"{BASE_URL}/hilanderia_open.php?fecha={fecha}"
     try:
         response = session.get(url, auth=auth, timeout=30)
         response.encoding = 'windows-1252'
-        if response.status_code != 200: return []
+        if response.status_code != 200:
+            return []
         
         soup = BeautifulSoup(response.text, 'html.parser')
         filas = soup.find_all('tr')
-        datos = []
+        
+        # Buscar la fila de header
+        header_row = None
         for fila in filas:
             celdas = fila.find_all('td')
-            if len(celdas) >= 3:
-                numero = celdas[0].get_text(strip=True)
-                if numero and numero.isdigit():
-                    registro = {'fecha': fecha}
-                    for i, celda in enumerate(celdas):
-                        registro[f'col_{i}'] = celda.get_text(strip=True)
-                    datos.append(registro)
+            if any(celda.find('span', class_='cabecera') for celda in celdas):
+                header_row = fila
+                break
+        
+        if not header_row:
+            for fila in filas:
+                texto = fila.get_text(strip=True)
+                if 'ID' in texto and 'Nº' in texto and 'Maquina' in texto:
+                    header_row = fila
+                    break
+        
+        if not header_row:
+            return []
+        
+        # Extraer nombres reales de las columnas
+        celdas_header = header_row.find_all('td')
+        columnas = []
+        for celda in celdas_header:
+            nombre = celda.get_text(strip=True)
+            if nombre:
+                nombre = ' '.join(nombre.split())
+                columnas.append(nombre)
+        
+        # Extraer datos usando los nombres reales
+        start_index = filas.index(header_row) + 1
+        datos = []
+        for fila in filas[start_index:]:
+            celdas = fila.find_all('td')
+            if len(celdas) < 3:
+                continue
+            if not celdas[0].get_text(strip=True).isdigit():
+                continue
+            
+            registro = {'fecha': fecha}
+            for i, celda in enumerate(celdas):
+                if i < len(columnas):
+                    registro[columnas[i]] = celda.get_text(strip=True)
+            datos.append(registro)
+        
         return datos
     except Exception as e:
         print(f"   ❌ Error CSV {fecha}: {e}")
         return []
+
 
 # ==========================================
 # 4. PARSERS DE PDF
@@ -148,6 +197,7 @@ def extraer_texto_pdf(pdf_path):
         for page in pdf.pages:
             parts.append(page.extract_text() or "")
     return "\n".join(parts)
+
 
 def parse_produccion(texto):
     rows = []
@@ -184,6 +234,7 @@ def parse_produccion(texto):
             unicas.append(f)
     return unicas
 
+
 def parse_tiempos(texto):
     rows = []
     texto = re.sub(r'\s+', ' ', texto)
@@ -215,19 +266,22 @@ def parse_tiempos(texto):
             unicos.append(r)
     return unicos
 
+
 # ==========================================
-# 5. PROCESAMIENTO Y GENERACIÓN DE CSVs
+# 5. PROCESAMIENTO DE PDFs A CSVs
 # ==========================================
 def procesar_pdfs_produccion():
     carpeta_prod = CARPETA_RAW_ACTUAL / "pdfs_produccion"
     fechas_procesadas = set()
     for pdf in sorted(carpeta_prod.glob('produccion_*.pdf')):
         texto = extraer_texto_pdf(pdf)
-        if es_texto_basura(texto): continue
+        if es_texto_basura(texto):
+            continue
         fecha = fecha_de_texto(texto) or fecha_de_nombre(pdf.name) or datetime.now().strftime("%Y%m%d")
         fechas_procesadas.add(fecha)
         rows = parse_produccion(texto)
-        if not rows: continue
+        if not rows:
+            continue
         df = pd.DataFrame(rows)
         df.insert(0, 'fecha', fecha)
         df.insert(1, '#', range(1, len(df) + 1))
@@ -241,16 +295,19 @@ def procesar_pdfs_produccion():
         print(f"  ✅ produccion_hfc_{fecha}.csv ({len(df)} filas)")
     return fechas_procesadas
 
+
 def procesar_pdfs_tiempos():
     carpeta_tiempos = CARPETA_RAW_ACTUAL / "pdfs_tiempos_perdidos"
     fechas_procesadas = set()
     for pdf in sorted(carpeta_tiempos.glob('tiempos_perdidos_*.pdf')):
         texto = extraer_texto_pdf(pdf)
-        if es_texto_basura(texto): continue
+        if es_texto_basura(texto):
+            continue
         fecha = fecha_de_texto(texto) or fecha_de_nombre(pdf.name) or datetime.now().strftime("%Y%m%d")
         fechas_procesadas.add(fecha)
         rows = parse_tiempos(texto)
-        if not rows: continue
+        if not rows:
+            continue
         df = pd.DataFrame(rows)
         df.insert(0, 'Fecha', fecha)
         cols = ['Fecha', 'Maquina', 'Item', 'Codigo', 'Causa', 'Horas', '% Tiempo Perdido']
@@ -260,15 +317,59 @@ def procesar_pdfs_tiempos():
         print(f"  ✅ tiempos_perdidos_hfc_{fecha}.csv ({len(df)} filas)")
     return fechas_procesadas
 
-def generar_index_json(fechas_prod, fechas_tiempos):
+
+# ==========================================
+# 6. TRANSFORMAR CSV CRUDO A FORMATO DASHBOARD (sisgo_plano.csv)
+# ==========================================
+def procesar_csv_operadores(archivo_csv_raw):
+    """
+    Copia el CSV crudo de SISGO como sisgo_plano.csv
+    Mantiene la columna 'Persona' que el dashboard espera.
+    """
+    print("\n👥 Procesando CSV de operadores (copiando CSV crudo)...")
+    
+    try:
+        import shutil
+        
+        # Copiar el CSV crudo como sisgo_plano.csv (sin renombrar nada)
+        out = SALIDA_CSV / "sisgo_plano.csv"
+        shutil.copy2(archivo_csv_raw, out)
+        
+        # Contar registros
+        with open(out, 'r', encoding='utf-8-sig') as f:
+            reader = csv.DictReader(f)
+            registros = list(reader)
+        
+        print(f"  ✅ sisgo_plano.csv ({len(registros)} registros totales)")
+        
+        # Extraer fechas únicas
+        fechas_con_datos = set()
+        for r in registros:
+            fecha = r.get('fecha', '').strip()
+            if fecha and len(fecha) == 8:
+                fechas_con_datos.add(fecha)
+        
+        return fechas_con_datos
+    
+    except Exception as e:
+        print(f"  ❌ Error procesando operadores: {e}")
+        return set()
+
+
+# ==========================================
+# 7. GENERAR index.json
+# ==========================================
+def generar_index_json(fechas_prod, fechas_tiempos, fechas_operadores):
     index_data = {
         "version": 2,
         "generado": datetime.now().isoformat(timespec="seconds"),
         "carpetas": [{
             "nombre": CARPETA_RAW_ACTUAL.name,
             "rango": f"{FECHA_INICIO}_{FECHA_FIN}",
+            "sisgo_csv": "cvss/sisgo_plano.csv",
             "produccion": sorted(list(fechas_prod), reverse=True),
             "tiempos_perdidos": sorted(list(fechas_tiempos), reverse=True),
+            "operadores": sorted(list(fechas_operadores), reverse=True),
         }]
     }
     out = DATA_RAW / "index.json"
@@ -276,27 +377,28 @@ def generar_index_json(fechas_prod, fechas_tiempos):
         json.dump(index_data, f, indent=2, ensure_ascii=False)
     print(f"  ✅ index.json generado en {out}")
 
+
 # ==========================================
-# 6. EJECUCIÓN DEL PIPELINE
+# 8. EJECUCIÓN DEL PIPELINE
 # ==========================================
 def main():
     print("\n📥 PASO 1: Descargando datos de SISGO...")
     fechas = generar_fechas(FECHA_INICIO, FECHA_FIN)
-    
+
     print("  • Descargando CSV crudo consolidado...")
     todos_datos = []
     for fecha in fechas:
         todos_datos.extend(extraer_hilanderia_open_csv(fecha))
         time.sleep(0.3)
-    
+
+    csv_raw_path = CARPETA_RAW_ACTUAL / f'hilanderia_open_{FECHA_INICIO}_{FECHA_FIN}.csv'
     if todos_datos:
         fieldnames = ['fecha'] + [col for col in todos_datos[0].keys() if col != 'fecha']
-        nombre_csv = CARPETA_RAW_ACTUAL / f'hilanderia_open_{FECHA_INICIO}_{FECHA_FIN}.csv'
-        with open(nombre_csv, 'w', newline='', encoding='utf-8-sig') as archivo:
+        with open(csv_raw_path, 'w', newline='', encoding='utf-8-sig') as archivo:
             writer = csv.DictWriter(archivo, fieldnames=fieldnames, extrasaction='ignore')
             writer.writeheader()
             writer.writerows(todos_datos)
-        print(f"  ✅ CSV crudo guardado en: {nombre_csv}")
+        print(f"  ✅ CSV crudo guardado en: {csv_raw_path}")
 
     print("  • Descargando PDFs...")
     for tipo in ['produccion', 'tiempos_perdidos']:
@@ -313,14 +415,18 @@ def main():
     print("\n⚙️ PASO 2: Convirtiendo PDFs a CSVs finales...")
     fechas_prod = procesar_pdfs_produccion()
     fechas_tiempos = procesar_pdfs_tiempos()
-    
-    print("\n📇 PASO 3: Generando index.json...")
-    generar_index_json(fechas_prod, fechas_tiempos)
 
-    print("\n" + "="*60)
+    print("\n👥 PASO 3: Transformando CSV crudo a sisgo_plano.csv...")
+    fechas_operadores = procesar_csv_operadores(csv_raw_path)
+
+    print("\n📇 PASO 4: Generando index.json...")
+    generar_index_json(fechas_prod, fechas_tiempos, fechas_operadores)
+
+    print("\n" + "=" * 60)
     print("✨ ¡PROCESO COMPLETADO CON ÉXITO!")
     print(f"📁 Los archivos están listos en: {SALIDA_CSV.resolve()}")
-    print("="*60)
+    print("=" * 60)
+
 
 if __name__ == '__main__':
     try:
