@@ -1,0 +1,28 @@
+﻿fecha,maquina,turno,operador,tipo_hilo,tipo_produccion,husos
+20261106,OPEN END 01,Primer Turno,"PEDRO, PEREZ",12,Urdimbre,260
+20261106,OPEN END 01,Segundo Turno,"JUAN, PISOS",12,Urdimbre,260
+20261106,OPEN END 01,Tercer Turno,"JOEL, ROSADO",12,Urdimbre,260
+20261106,OPEN END 02,Primer Turno,"PEDRO, PEREZ",6.55 Trama,Trama,0
+20261106,OPEN END 02,Segundo Turno,"JOEL, ROSADO",6.55 Trama,Trama,0
+20261106,OPEN END 02,Tercer Turno,"JUAN, PISOS",6.55 Trama,Trama,0
+20261106,OPEN END 02,Primer Turno,"PEDRO, PEREZ",8 Trama,Trama,85
+20261106,OPEN END 02,Segundo Turno,"JUAN, PISOS",8 Trama,Trama,80
+20261106,OPEN END 02,Tercer Turno,"JOEL, ROSADO",8 Trama,Trama,80
+20261106,OPEN END 02,Primer Turno,"PEDRO, PEREZ",5.6,Trama,50
+20261106,OPEN END 02,Segundo Turno,"JUAN, PISOS",5.6,Trama,30
+20261106,OPEN END 02,Tercer Turno,"JOEL, ROSADO",5.6,Trama,35
+20261106,OPEN END 03,Primer Turno,"PEDRO, PEREZ",8 Urd,Urdimbre,200
+20261106,OPEN END 03,Segundo Turno,"JUAN, PISOS",8 Urd,Urdimbre,200
+20261106,OPEN END 03,Tercer Turno,"JOEL, ROSADO",8 Urd,Urdimbre,200
+20261106,OPEN END 04,Primer Turno,"PEDRO, PEREZ",24,Urdimbre,140
+20261106,OPEN END 04,Segundo Turno,"JOEL, ROSADO",24,Urdimbre,140
+20261106,OPEN END 04,Tercer Turno,"JUAN, PISOS",24,Urdimbre,140
+20261106,OPEN END 04,Primer Turno,"PEDRO, PEREZ",6.55 Urd,Urdimbre,130
+20261106,OPEN END 04,Segundo Turno,"JUAN, PISOS",6.55 Urd,Urdimbre,130
+20261106,OPEN END 04,Tercer Turno,"JOEL, ROSADO",6.55 Urd,Urdimbre,130
+20261106,OPEN END 04,Primer Turno,"PEDRO, PEREZ",8 Trama,Trama,0
+20261106,OPEN END 04,Segundo Turno,"JOEL, ROSADO",8 Trama,Trama,0
+20261106,OPEN END 04,Tercer Turno,"JUAN, PISOS",8 Trama,Trama,0
+20261106,OPEN END 05,Primer Turno,"PEDRO, PEREZ",16,Venta,280
+20261106,OPEN END 05,Segundo Turno,"JOEL, ROSADO",16,Venta,280
+20261106,OPEN END 05,Tercer Turno,"JUAN, PISOS",16,Venta,280

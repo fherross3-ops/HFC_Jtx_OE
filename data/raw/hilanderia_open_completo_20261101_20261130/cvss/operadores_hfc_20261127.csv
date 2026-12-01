@@ -1,0 +1,19 @@
+﻿fecha,maquina,turno,operador,tipo_hilo,tipo_produccion,husos
+20261127,OPEN END 01,Normal 12x12 primero,"PEDRO, PEREZ",6.55 Urd,Urdimbre,270
+20261127,OPEN END 01,Normal 12x12 segundo,"JUAN, PISOS",6.55 Urd,Urdimbre,270
+20261127,OPEN END 02,Normal 12x12 primero,"PEDRO, PEREZ",6.55 Trama,Urdimbre,240
+20261127,OPEN END 02,Normal 12x12 segundo,"JOEL, ROSADO",6.55 Trama,Urdimbre,240
+20261127,OPEN END 02,Normal 12x12 primero,"PEDRO, PEREZ",8 Trama,Trama,0
+20261127,OPEN END 02,Normal 12x12 segundo,"JUAN, PISOS",8 Trama,Trama,120
+20261127,OPEN END 02,Normal 12x12 primero,"PEDRO, PEREZ",5.6,Trama,40
+20261127,OPEN END 02,Normal 12x12 segundo,"JUAN, PISOS",5.6,Trama,40
+20261127,OPEN END 03,Normal 12x12 primero,"PEDRO, PEREZ",10,Urdimbre,200
+20261127,OPEN END 03,Normal 12x12 segundo,"JUAN, PISOS",10,Urdimbre,200
+20261127,OPEN END 04,Normal 12x12 primero,"PEDRO, PEREZ",12,Venta,0
+20261127,OPEN END 04,Normal 12x12 segundo,"JOEL, ROSADO",12,Venta,0
+20261127,OPEN END 04,Normal 12x12 primero,"PEDRO, PEREZ",6.55 Urd,Urdimbre,240
+20261127,OPEN END 04,Normal 12x12 segundo,"JUAN, PISOS",6.55 Urd,Urdimbre,240
+20261127,OPEN END 04,Normal 12x12 primero,"PEDRO, PEREZ",8 Trama,Trama,0
+20261127,OPEN END 04,Normal 12x12 segundo,"JOEL, ROSADO",8 Trama,Trama,0
+20261127,OPEN END 05,Normal 12x12 primero,"PEDRO, PEREZ",16,Venta,280
+20261127,OPEN END 05,Normal 12x12 segundo,"JOEL, ROSADO",16,Venta,280
