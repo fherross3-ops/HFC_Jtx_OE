@@ -1,18 +1,21 @@
 {
   "version": 2,
-  "generado": "2026-12-02T14:35:46",
+  "generado": "2026-12-03T08:47:25",
   "carpetas": [
     {
-      "nombre": "hilanderia_open_completo_20261201_20261201",
-      "rango": "20261201_20261201",
+      "nombre": "hilanderia_open_completo_20261201_20261202",
+      "rango": "20261201_20261202",
       "sisgo_csv": "cvss/sisgo_plano.csv",
       "produccion": [
+        "20261202",
         "20261201"
       ],
       "tiempos_perdidos": [
+        "20261202",
         "20261201"
       ],
       "operadores": [
+        "20261202",
         "20261201"
       ]
     }
